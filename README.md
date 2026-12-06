@@ -120,17 +120,22 @@ esperado.
 La coleccion ya se corrio contra el backend real (con `newman`, el runner de
 linea de comandos de Postman) y los resultados quedaron en `postman/evidencias/`:
 
-- `resultado-ejecucion.json` — reporte completo (16/16 solicitudes, 16/16 tests, 0 fallos)
+- `resultado-ejecucion.json` — recuento de solicitudes y aserciones (16/16 solicitudes, 16/16 aserciones, 0 fallos)
 - `resultado-ejecucion.txt` — misma corrida en texto plano, igual de legible sin abrir Postman
 - `capturas/01-login.jpg` y `capturas/02-catalogo.jpg` — capturas reales del frontend contra la API
 
 Para volver a generar la evidencia (con el backend corriendo en `:8080`):
 
 ```bash
+reporte_privado=$(mktemp)
 npx newman run postman/TecnoUAM.postman_collection.json \
   --reporters cli,json \
-  --reporter-json-export postman/evidencias/resultado-ejecucion.json
+  --reporter-json-export "$reporte_privado"
+python3 postman/resumir-evidencia.py "$reporte_privado" \
+  postman/evidencias/resultado-ejecucion.json
 ```
+
+Mantener el reporte completo fuera de Git. Puede contener cabeceras y cuerpos con credenciales.
 
 ## 5. Equipo
 
